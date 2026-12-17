@@ -42,7 +42,7 @@ jobs:
         run: |
           name="dspace-dbn-${GITHUB_REF_NAME#v}"
           mkdir -p "dist/$name"
-          cp -r src config scripts README.md README.pl.md LICENSE "dist/$name/"
+          cp -r src config scripts README.md LICENSE "dist/$name/"
           (cd dist && zip -qr "$name.zip" "$name")
           cp config/dbn/dbn.tsv dist/
       - name: Release

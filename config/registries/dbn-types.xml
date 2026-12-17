@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  dspace-dbn: the field of the National Library of Poland's descriptors.
-  Load once:  [dspace]/bin/dspace registry-loader -metadata [dspace]/config/registries/dbn-types.xml
+  dspace-dbn: pole Deskryptorów Biblioteki Narodowej.
+  Wczytaj jednorazowo:  [dspace]/bin/dspace registry-loader -metadata [dspace]/config/registries/dbn-types.xml
 -->
 <dspace-dc-types>
     <dspace-header>

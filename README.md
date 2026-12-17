@@ -1,82 +1,121 @@
-# National Library of Poland descriptors (DBN) for DSpace 10
+# Deskryptory Biblioteki Narodowej (DBN) dla DSpace 10
 
-[Polski](README.pl.md)
+Dodatek do DSpace 10, który w formularzu wprowadzania pozycji podpowiada
+**Deskryptory Biblioteki Narodowej** (DBN), czyli hasła przedmiotowe katalogu
+Biblioteki Narodowej i większości polskich katalogów bibliotecznych. Dzięki
+temu repozytorium opisuje prace tym samym słownikiem co katalog biblioteki.
+Słowa kluczowe podawane przez autorów zostają osobnym, dowolnym polem.
 
-An add-on for DSpace 10 that suggests the **descriptors of the National Library
-of Poland** (Deskryptory Biblioteki Narodowej, DBN), the subject headings of
-the BN catalogue and of most Polish library catalogues, in the submission
-form. A repository then describes works with the same vocabulary as its
-library's catalogue; the authors' free keywords stay a field of their own.
+- **Cały DBN:** ok. 103 000 deskryptorów tematycznych, formy/gatunku
+  i chronologicznych, pobranych z [data.bn.org.pl](https://data.bn.org.pl/)
+  (licencja danych CC0 1.0). Deskryptory geograficzne (ok. 68 000) można
+  dołączyć, budując listę samodzielnie (niżej).
+- **Najlepsze dopasowania na początku listy:** najpierw hasło równe
+  wpisanemu tekstowi, potem hasła, które się od niego zaczynają, potem hasła,
+  w których każde wpisane słowo zaczyna któreś słowo hasła (w dowolnej
+  kolejności: *kryzysowe zarządzanie* znajduje *Zarządzanie kryzysowe*), a na
+  końcu hasła, które wpisany tekst zawierają. Dalej idą trafienia w innych
+  formach hasła (odsyłaczach „zob.”): *Absorbcja* znajduje *Absorpcja*,
+  *Bezpieczeństwo pożarowe* znajduje *Ochrona przeciwpożarowa*. Wielkość liter
+  i polskie znaki nie mają znaczenia (*pozar* znajduje *Pożar*).
+- **Szybko:** lista jest trzymana w pamięci (ok. 100 MB). Wczytuje się przy
+  pierwszym wyszukiwaniu po starcie, w ok. sekundę, a potem jedno
+  wyszukiwanie trwa kilka setnych sekundy. Wbudowane słowniki XML DSpace
+  podają trafienia w kolejności pliku i przy każdym wyszukiwaniu czytają plik
+  od nowa (dla tej listy ok. 0,4 s).
+- **Bez zmian w bazie i interfejsach:** pole `dc.subject.dbn` przechowuje samo
+  hasło, bez klucza. Filtr *Temat* (*Subject*), przeglądanie według tematu
+  i OAI-PMH (`oai_dc`, jako `dc:subject`) obejmują w standardowej konfiguracji
+  `dc.subject.*`, więc deskryptory są wyszukiwane tak jak słowa kluczowe.
+  Reindeks nie jest potrzebny.
 
-- **The whole DBN:** about 103 000 subject, form/genre and chronological
-  descriptors from [data.bn.org.pl](https://data.bn.org.pl/) (data licence
-  CC0 1.0). The geographic ones (about 68 000) can be added by building the
-  list yourself (below).
-- **Best match first:** the heading equal to what was typed, then headings
-  starting with it, headings with a word starting with every typed word (any
-  order), headings containing it; then the same for the other forms of a
-  heading ("see" references). Case and Polish letters do not matter.
-- **Fast:** the list is kept in memory (about 100 MB), read on the first
-  search after a start (about a second), then a few hundredths of a second a
-  search. DSpace's XML vocabularies list matches in file order and read the
-  file again on every search (about 0.4 s for this list).
-- **No change to the database or the interfaces:** `dc.subject.dbn` stores the
-  heading, without an authority key; the *Subject* filter, the subject browse
-  and OAI-PMH (`oai_dc`, as `dc:subject`) cover `dc.subject.*` in the stock
-  configuration. No reindex.
+W [dspace-iplweb](https://github.com/iplweb/dspace-iplweb) (dystrybucja
+DSpace w Dockerze) dodatek jest wbudowany: wystarczy `SUBJECT_DBN=true`
+w `.env`. Ta instrukcja dotyczy instalacji DSpace 10 zbudowanej ze źródeł.
 
-[dspace-iplweb](https://github.com/iplweb/dspace-iplweb) (DSpace in Docker) has
-it built in: `SUBJECT_DBN=true` in `.env`. This guide is for a DSpace 10
-installation built from source.
+## Instalacja
 
-## Installation
+Oznaczenia: `[dspace-source]` to katalog ze źródłami DSpace, a `[dspace]` to
+katalog instalacji (np. `/dspace`).
 
-`[dspace-source]` is the DSpace source tree, `[dspace]` the installation
-directory.
-
-1. **Code:** copy `src/main/java/pl` into
-   `[dspace-source]/dspace/modules/additions/src/main/java/`, then build and
-   install as after any change to `additions`:
+1. **Kod.** Skopiuj katalog `src/main/java/pl` do
+   `[dspace-source]/dspace/modules/additions/src/main/java/`, tak aby pliki
+   leżały w `.../additions/src/main/java/pl/iplweb/dspace/authority/`.
+   Zbuduj i zainstaluj DSpace jak po każdej zmianie w `additions`:
 
        cd [dspace-source] && mvn package
        cd dspace/target/dspace-installer && ant update
 
-2. **The list:** copy `config/dbn/dbn.tsv` to `[dspace]/config/dbn/dbn.tsv`
-   (elsewhere: key `iplweb.dbn.file`).
-3. **Configuration:** append `config/local.cfg.dbn` to `[dspace]/config/local.cfg`.
-4. **Registry field** (once):
-   `[dspace]/bin/dspace registry-loader -metadata config/registries/dbn-types.xml`.
-5. **Form field:** put the row of `config/submission-forms-field.xml` into
-   `[dspace]/config/submission-forms.xml`, e.g. right after the `dc.subject`
-   row of `traditionalpagetwo` and `openairePublicationPagetwoForm`.
-   `closed="true"` accepts only descriptors from the list.
-6. **Polish labels in dspace-angular** (optional): the two lines of
-   `config/i18n-pl.json5` in `src/assets/i18n/pl.json5`.
-7. Restart the backend.
+2. **Lista deskryptorów.** Skopiuj `config/dbn/dbn.tsv` do
+   `[dspace]/config/dbn/dbn.tsv`. Inne miejsce wskażesz kluczem
+   `iplweb.dbn.file`.
 
-**Check:** `https://<repository>/server/api/submission/vocabularies/dbn/entries?filter=pożar`
-lists descriptors, *Pożar* and *Pożarnictwo* first; the backend log says
-`DBN descriptors: 103428 from …/dbn.tsv in … ms`. dspace-angular's simple item
-page does not list `dc.subject.dbn` (the full record does): add it to your
-theme's item page if wanted.
+3. **Konfiguracja.** Dopisz do `[dspace]/config/local.cfg` zawartość pliku
+   `config/local.cfg.dbn`:
 
-## Refreshing the list
+       plugin.named.org.dspace.content.authority.ChoiceAuthority = pl.iplweb.dspace.authority.DbnAuthority = dbn
 
-    scripts/dbn-vocabulary.py harvest       # about half an hour, resumable
+4. **Pole w rejestrze metadanych** (jednorazowo):
+
+       [dspace]/bin/dspace registry-loader -metadata config/registries/dbn-types.xml
+
+   Możesz też dodać pole `dc.subject.dbn` w interfejsie: *Rejestry → Metadane
+   → dc*.
+
+5. **Pole w formularzu.** W `[dspace]/config/submission-forms.xml` wstaw
+   wiersz z pliku `config/submission-forms-field.xml`, np. zaraz po wierszu
+   `dc.subject` w formularzach `traditionalpagetwo`
+   i `openairePublicationPagetwoForm`. `<vocabulary closed="true">dbn</vocabulary>`
+   sprawia, że pole przyjmuje tylko hasła z listy. Bez `closed="true"` można
+   wpisać też inne hasła.
+
+6. **Polskie etykiety w dspace-angular** (opcjonalnie): dopisz dwa wiersze
+   z `config/i18n-pl.json5` do `src/assets/i18n/pl.json5` (albo do
+   tłumaczeń swojego motywu) i zbuduj interfejs.
+
+7. Uruchom ponownie backend (Tomcat albo `server-boot.jar`).
+
+**Sprawdzenie:**
+`https://<repozytorium>/server/api/submission/vocabularies/dbn/entries?filter=pożar`
+zwraca deskryptory, na początku *Pożar* i *Pożarnictwo*. W formularzu nowej
+pozycji pole *Deskryptory Biblioteki Narodowej* podpowiada hasła podczas
+pisania. W logu backendu pojawia się wpis
+`DBN descriptors: 103428 from …/dbn.tsv in … ms`.
+
+**Strona pozycji.** Standardowa strona pozycji w dspace-angular pokazuje
+`dc.subject.dbn` w pełnym rekordzie. Żeby deskryptory były widoczne na
+skróconej stronie, dodaj pole do szablonu strony pozycji swojego motywu
+(`ds-generic-item-page-field` z `[fields]="['dc.subject.dbn']"`).
+
+## Odświeżanie listy
+
+Biblioteka Narodowa codziennie uzupełnia swoje rekordy, ale odświeżanie listy
+kilka razy w roku w zupełności wystarczy:
+
+    scripts/dbn-vocabulary.py harvest       # ok. pół godziny, można przerwać i wznowić
     scripts/dbn-vocabulary.py build -o [dspace]/config/dbn/dbn.tsv
 
-Python 3 only, no libraries; kept in `~/.cache/dbn`. A running backend reads a
-changed file on the next search. With geographic descriptors:
-`--kinds unknown,geography` for both commands.
+Skrypt potrzebuje tylko Pythona 3, bez dodatkowych bibliotek. Pobiera dane
+przez API data.bn.org.pl i trzyma je w `~/.cache/dbn` (usuń ten katalog, aby
+pobrać wszystko od nowa). Działający backend wczytuje zmieniony plik przy
+następnym wyszukiwaniu. Z deskryptorami geograficznymi:
+`harvest --kinds unknown,geography`, potem `build --kinds unknown,geography`.
+Pamięć i czas wyszukiwania rosną wtedy mniej więcej dwukrotnie.
 
-## Format
+Hasło, które BN zmieniła, zostaje w dawnej postaci w pozycjach opisanych
+wcześniej, a nowa postać pojawia się na liście.
 
-UTF-8, one descriptor a line, tab-separated: BN authority record number,
-heading, DBN domain, other forms of the heading; `#` starts a comment.
+## Format listy
 
-## Licence
+Plik tekstowy UTF-8, jeden deskryptor w wierszu, pola rozdzielone tabulatorem:
+numer rekordu wzorcowego BN (np. `a0000003575888`), hasło, dziedzina DBN, a po
+nich dowolnie wiele innych form hasła. Wiersze zaczynające się od `#` to
+komentarze. Własną listę w tym samym formacie też można podpiąć.
 
-Code: BSD-3-Clause ([LICENSE](LICENSE)). Data in `config/dbn/dbn.tsv`: National
-Library of Poland, CC0 1.0 (<https://data.bn.org.pl/databases>).
+## Licencja
 
-By [IPLweb](https://dspace.iplweb.pl): DSpace repositories, deployed and maintained.
+Kod: BSD-3-Clause ([LICENSE](LICENSE)). Dane w `config/dbn/dbn.tsv`:
+Biblioteka Narodowa, CC0 1.0 (<https://data.bn.org.pl/databases>).
+
+Autor: [IPLweb](https://dspace.iplweb.pl). Wdrożenia i opieka nad
+repozytoriami DSpace.

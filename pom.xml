@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- dspace-dbn: compiles and tests the authority source against DSpace's API.
-     Install by copying src/main/java into [dspace-source]/dspace/modules/additions
-     (README); this build only checks the code (mvn verify) and makes a jar. -->
+<!-- dspace-dbn: kompiluje i testuje źródło haseł z API DSpace.
+     Instalacja polega na skopiowaniu src/main/java do [dspace-source]/dspace/modules/additions
+     (README); ten build tylko sprawdza kod (mvn verify) i buduje jar. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>pl.iplweb.dspace</groupId>
     <artifactId>dspace-dbn</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
     <name>dspace-dbn</name>
     <description>Descriptors of the National Library of Poland (DBN) for DSpace 10, best match first</description>

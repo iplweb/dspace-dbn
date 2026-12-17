@@ -1,7 +1,7 @@
-            <!-- dspace-dbn: the National Library of Poland's descriptors (DBN).
-                 Put this row in [dspace]/config/submission-forms.xml, e.g. right after the
-                 row of dc.subject in the forms traditionalpagetwo and
-                 openairePublicationPagetwoForm. -->
+            <!-- dspace-dbn: Deskryptory Biblioteki Narodowej (DBN).
+                 Wstaw ten wiersz do [dspace]/config/submission-forms.xml, np. zaraz po
+                 wierszu dc.subject w formularzach traditionalpagetwo
+                 i openairePublicationPagetwoForm. -->
             <row>
                 <field>
                     <dc-schema>dc</dc-schema>
