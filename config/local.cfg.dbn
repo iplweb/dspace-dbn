@@ -1,0 +1,7 @@
+# dspace-dbn: the National Library of Poland's descriptors (DBN).
+# Append to [dspace]/config/local.cfg.
+# The authority source the form names <vocabulary closed="true">dbn</vocabulary>.
+# A list key: upstream's named plugins (authority.cfg) stay.
+plugin.named.org.dspace.content.authority.ChoiceAuthority = pl.iplweb.dspace.authority.DbnAuthority = dbn
+# The list of descriptors; this is the default.
+# iplweb.dbn.file = ${dspace.dir}/config/dbn/dbn.tsv

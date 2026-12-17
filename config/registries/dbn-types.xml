@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  dspace-dbn: the field of the National Library of Poland's descriptors.
+  Load once:  [dspace]/bin/dspace registry-loader -metadata [dspace]/config/registries/dbn-types.xml
+-->
+<dspace-dc-types>
+    <dspace-header>
+        <title>dspace-dbn Item Types Registry</title>
+    </dspace-header>
+    <dc-type>
+        <schema>dc</schema>
+        <element>subject</element>
+        <qualifier>dbn</qualifier>
+        <scope_note>Descriptor of the National Library of Poland (Deskryptory Biblioteki Narodowej, DBN) (dspace-dbn)</scope_note>
+    </dc-type>
+</dspace-dc-types>

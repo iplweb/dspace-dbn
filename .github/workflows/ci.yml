@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # compiles against dspace-api 10.2 and runs src/test/java/DbnIndexTest.java on the list
+      - run: mvn -B verify
+      - name: Script
+        run: |
+          python3 -m py_compile scripts/dbn-vocabulary.py
+          python3 scripts/dbn-vocabulary.py --help > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dspace-dbn
+          path: target/dspace-dbn-*.jar
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        run: |
+          name="dspace-dbn-${GITHUB_REF_NAME#v}"
+          mkdir -p "dist/$name"
+          cp -r src config scripts README.md README.pl.md LICENSE "dist/$name/"
+          (cd dist && zip -qr "$name.zip" "$name")
+          cp config/dbn/dbn.tsv dist/
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/dbn.tsv --title "dspace-dbn ${GITHUB_REF_NAME#v}" --notes-file README.md
